@@ -1,19 +1,12 @@
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { ArrowRight } from "lucide-react";
-import heroBg from "@assets/generated_images/abstract_deep_space_nebula_background_for_meditation.png";
 
 export default function Home() {
   const [_, setLocation] = useLocation();
 
   return (
-    <div className="min-h-screen w-full flex flex-col items-center justify-center relative overflow-hidden">
-      {/* Background */}
-      <div 
-        className="absolute inset-0 z-0 bg-cover bg-center opacity-40"
-        style={{ backgroundImage: `url(${heroBg})` }}
-      />
-      <div className="absolute inset-0 z-0 bg-gradient-to-b from-background/20 via-background/80 to-background" />
+    <div className="min-h-screen w-full flex flex-col items-center justify-center relative overflow-hidden bg-background">
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-1000">
