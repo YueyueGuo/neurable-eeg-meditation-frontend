@@ -61,7 +61,7 @@ export default function Session() {
       {/* Main Visualization */}
       <div className="relative z-10 flex flex-col items-center justify-center flex-1 w-full pt-16">
         {/* Feedback Text */}
-        <div className="h-24 mb-8 text-center px-4 max-w-2xl flex items-center justify-center">
+        <div className="h-24 mb-8 md:mb-4 text-center px-4 max-w-2xl flex items-center justify-center">
             <AnimatePresence mode="wait">
                 <motion.p
                     key={message}
@@ -75,12 +75,12 @@ export default function Session() {
             </AnimatePresence>
         </div>
 
-        <div className="mb-12 transition-all duration-1000">
+        <div className="mb-8 md:mb-6 transition-all duration-1000">
             <Orb focusLevel={isCalibrating ? 50 : focusLevel} />
         </div>
       
         {/* Timer */}
-        <div className={`text-6xl font-mono font-light text-white/40 tracking-widest mb-12 tabular-nums transition-opacity duration-500 ${isCalibrating ? 'opacity-0' : 'opacity-100'}`}>
+        <div className={`text-6xl font-mono font-light text-white/40 tracking-widest mb-8 md:mb-6 tabular-nums transition-opacity duration-500 ${isCalibrating ? 'opacity-0' : 'opacity-100'}`}>
           {formatTime(duration)}
         </div>
 
