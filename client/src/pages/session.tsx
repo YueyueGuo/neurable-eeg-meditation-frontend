@@ -72,7 +72,7 @@ export default function Session() {
         </div>
 
         <div className="mb-8 md:mb-6 transition-all duration-1000">
-            <Orb focusLevel={displayFocus} />
+            <Orb focusLevel={displayFocus} isCalibrating={isCalibrating} />
         </div>
       
         <div className={`text-6xl font-mono font-light text-white/40 tracking-widest mb-8 md:mb-6 tabular-nums transition-opacity duration-500 ${isCalibrating ? 'opacity-0' : 'opacity-100'}`}>
