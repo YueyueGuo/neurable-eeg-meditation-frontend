@@ -4,12 +4,13 @@ export type FocusState = 'focused' | 'distracted' | 'neutral';
 
 export interface EEGDataPoint {
   timestamp: number;
-  focus: number;
-  state: FocusState;
+  focus: number; // 0-1 scale (matching API format)
 }
 
+const FOCUS_THRESHOLD = 0.5; // Above this is "in zone"
+
 export function useEEGData(isRunning: boolean) {
-  const [focusLevel, setFocusLevel] = useState(50);
+  const [focusLevel, setFocusLevel] = useState(0.5); // Now 0-1 scale
   const [sessionData, setSessionData] = useState<EEGDataPoint[]>([]);
   const [message, setMessage] = useState("Calibrating sensors...");
   const [isCalibrating, setIsCalibrating] = useState(true);
@@ -24,7 +25,7 @@ export function useEEGData(isRunning: boolean) {
     if (!isRunning) {
       setIsCalibrating(true);
       setMessage("Calibrating sensors...");
-      setFocusLevel(50);
+      setFocusLevel(0.5);
       lastStateRef.current = 'neutral';
       if (calibrationTimerRef.current) clearTimeout(calibrationTimerRef.current);
     } else {
@@ -46,27 +47,27 @@ export function useEEGData(isRunning: boolean) {
 
     const interval = setInterval(() => {
       setFocusLevel((prev) => {
-        // Simulate semi-realistic drift
+        // Simulate semi-realistic drift (now on 0-1 scale)
         const momentum = trendRef.current;
-        const nudge = (Math.random() - 0.5) * 10;
+        const nudge = (Math.random() - 0.5) * 0.1; // Smaller nudge for 0-1 scale
         
         let next = prev + nudge + momentum;
         
         // Change momentum occasionally
         if (Math.random() > 0.85) {
-          trendRef.current = (Math.random() - 0.5) * 3;
+          trendRef.current = (Math.random() - 0.5) * 0.03;
         }
 
-        // Clamp between 0 and 100
-        if (next > 100) next = 100;
+        // Clamp between 0 and 1
+        if (next > 1) next = 1;
         if (next < 0) next = 0;
         
-        // Determine state
+        // Determine state using new threshold
         let currentState: FocusState = 'neutral';
         
-        if (next > 70) {
+        if (next > 0.7) {
             currentState = 'focused';
-        } else if (next < 40) {
+        } else if (next < 0.4) {
             currentState = 'distracted';
         }
 
@@ -76,8 +77,6 @@ export function useEEGData(isRunning: boolean) {
                  setMessage("Your mind is wandering. Gently acknowledge the thought and return to your breath.");
             } else if (currentState === 'focused' && lastStateRef.current === 'neutral') {
                  setMessage("Excellent. You've returned to the present moment.");
-            } else if (currentState === 'focused' && lastStateRef.current === 'focused') {
-                 // Already focused, maybe sustained
             } else if (currentState === 'neutral' && lastStateRef.current === 'distracted') {
                  setMessage("Good. Re-centering...");
             }
@@ -95,7 +94,7 @@ export function useEEGData(isRunning: boolean) {
 
         setSessionData(prevData => [
           ...prevData, 
-          { timestamp: Date.now(), focus: next, state: currentState }
+          { timestamp: Date.now() / 1000, focus: next } // Unix timestamp in seconds
         ]);
 
         return next;
@@ -106,4 +105,21 @@ export function useEEGData(isRunning: boolean) {
   }, [isRunning, isCalibrating]);
 
   return { focusLevel, sessionData, message, isCalibrating };
+}
+
+// Helper to calculate stats from session data
+export function calculateSessionStats(data: EEGDataPoint[], duration: number) {
+  if (data.length === 0) {
+    return { averageFocus: 0, timeInZone: 0, zonePercentage: 0 };
+  }
+
+  const averageFocus = data.reduce((acc, curr) => acc + (curr.focus || 0), 0) / data.length;
+  const timeInZone = data.filter(d => d.focus !== null && d.focus > FOCUS_THRESHOLD).length;
+  const zonePercentage = Math.round((timeInZone / data.length) * 100);
+
+  return {
+    averageFocus: Math.round(averageFocus * 100), // Convert to percentage for display
+    timeInZone,
+    zonePercentage
+  };
 }

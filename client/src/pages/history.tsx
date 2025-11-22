@@ -29,7 +29,7 @@ export default function History() {
 
   const totalSessions = sessions.length;
   const avgFocusOverall = sessions.length 
-    ? Math.round(sessions.reduce((acc, s) => acc + s.averageFocus, 0) / sessions.length)
+    ? Math.round((sessions.reduce((acc, s) => acc + s.averageFocus, 0) / sessions.length) * 100)
     : 0;
   const totalMinutes = Math.floor(sessions.reduce((acc, s) => acc + s.duration, 0) / 60);
 
@@ -37,7 +37,6 @@ export default function History() {
     <div className="min-h-screen w-full bg-background p-6 md:p-12 overflow-y-auto">
       <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
         
-        {/* Header */}
         <div className="flex items-center justify-between">
           <Button variant="ghost" onClick={() => setLocation("/")} className="gap-2" data-testid="button-back-home">
             <ArrowLeft className="w-4 h-4" /> Back to Home
@@ -49,7 +48,6 @@ export default function History() {
           <p className="text-muted-foreground">Your journey to mindfulness</p>
         </div>
 
-        {/* Overall Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -85,7 +83,6 @@ export default function History() {
           </Card>
         </div>
 
-        {/* Session List */}
         <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
           <CardHeader>
             <CardTitle>Recent Sessions</CardTitle>
@@ -118,7 +115,7 @@ export default function History() {
                         </div>
                         <div className="flex items-center gap-1">
                           <Brain className="w-3 h-3" />
-                          {session.averageFocus}% avg
+                          {Math.round(session.averageFocus * 100)}% avg
                         </div>
                         <div className="flex items-center gap-1">
                           <TrendingUp className="w-3 h-3" />

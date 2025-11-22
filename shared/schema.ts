@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, jsonb, serial } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, jsonb, serial, doublePrecision } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -19,13 +19,14 @@ export type User = typeof users.$inferSelect;
 
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
+  start: doublePrecision("start").notNull(), // Unix timestamp
+  label: text("label").notNull(),
   duration: integer("duration").notNull(),
-  averageFocus: integer("average_focus").notNull(),
+  averageFocus: doublePrecision("average_focus").notNull(), // 0-1 scale
   timeInZone: integer("time_in_zone").notNull(),
-  focusData: jsonb("focus_data").notNull().$type<Array<{
-    timestamp: number;
-    focus: number;
-    state: 'focused' | 'distracted' | 'neutral';
+  timeseries: jsonb("timeseries").notNull().$type<Array<{
+    timestamp: number; // Unix timestamp
+    focus: number | null; // 0-1 scale, null for missing data
   }>>(),
   completedAt: timestamp("completed_at").defaultNow().notNull()
 });

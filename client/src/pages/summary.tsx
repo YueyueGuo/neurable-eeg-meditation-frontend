@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, History, Zap, Brain } from "lucide-react";
 import type { EEGDataPoint } from "@/lib/mock-eeg";
+import { calculateSessionStats } from "@/lib/mock-eeg";
 
 export default function Summary() {
   const [_, setLocation] = useLocation();
@@ -19,28 +20,26 @@ export default function Summary() {
     if (storedData) setData(JSON.parse(storedData));
     if (storedDuration) setDuration(parseInt(storedDuration));
 
-    // Save to backend
     const saveSession = async () => {
       if (!storedData || !storedDuration) {
         setIsSaving(false);
         return;
       }
 
-      const parsedData = JSON.parse(storedData);
-      const averageFocus = parsedData.length 
-        ? Math.round(parsedData.reduce((acc: number, curr: EEGDataPoint) => acc + curr.focus, 0) / parsedData.length) 
-        : 0;
-      const timeInZone = parsedData.filter((d: EEGDataPoint) => d.focus > 70).length;
+      const parsedData: EEGDataPoint[] = JSON.parse(storedData);
+      const stats = calculateSessionStats(parsedData, parseInt(storedDuration));
 
       try {
         await fetch('/api/sessions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            start: parsedData[0]?.timestamp || Date.now() / 1000,
+            label: `Meditation Session - ${new Date().toLocaleString()}`,
             duration: parseInt(storedDuration),
-            averageFocus,
-            timeInZone,
-            focusData: parsedData
+            averageFocus: stats.averageFocus / 100, // Convert back to 0-1 for storage
+            timeInZone: stats.timeInZone,
+            timeseries: parsedData
           })
         });
       } catch (error) {
@@ -53,22 +52,18 @@ export default function Summary() {
     saveSession();
   }, []);
 
-  // Calculate Stats
-  const averageFocus = data.length ? Math.round(data.reduce((acc, curr) => acc + curr.focus, 0) / data.length) : 0;
-  const timeInZone = data.filter(d => d.focus > 70).length;
-  const zonePercentage = data.length ? Math.round((timeInZone / data.length) * 100) : 0;
+  const stats = calculateSessionStats(data, duration);
 
-  // Format for Chart
+  // Format for Chart - convert to percentage for display
   const chartData = data.map((d, i) => ({
-    time: new Date(d.timestamp).toLocaleTimeString([], { minute: '2-digit', second: '2-digit' }),
-    focus: Math.round(d.focus),
+    time: new Date(d.timestamp * 1000).toLocaleTimeString([], { minute: '2-digit', second: '2-digit' }),
+    focus: Math.round((d.focus || 0) * 100),
   }));
 
   return (
     <div className="min-h-screen w-full bg-background p-6 md:p-12 overflow-y-auto">
       <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
         
-        {/* Header */}
         <div className="flex items-center justify-between">
           <Button variant="ghost" onClick={() => setLocation("/")} className="gap-2" data-testid="button-back-home">
             <ArrowLeft className="w-4 h-4" /> Back to Home
@@ -87,7 +82,6 @@ export default function Summary() {
           </p>
         </div>
 
-        {/* Key Metrics */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="bg-white/5 border-white/10 backdrop-blur-sm" data-testid="card-average-focus">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -95,7 +89,7 @@ export default function Summary() {
               <Brain className="w-4 h-4 text-primary" />
             </CardHeader>
             <CardContent>
-              <div className="text-4xl font-bold text-white" data-testid="text-average-focus">{averageFocus}%</div>
+              <div className="text-4xl font-bold text-white" data-testid="text-average-focus">{stats.averageFocus}%</div>
               <p className="text-xs text-muted-foreground mt-1">Overall mental clarity</p>
             </CardContent>
           </Card>
@@ -106,8 +100,8 @@ export default function Summary() {
               <Zap className="w-4 h-4 text-teal-400" />
             </CardHeader>
             <CardContent>
-              <div className="text-4xl font-bold text-white" data-testid="text-zone-percentage">{zonePercentage}%</div>
-              <p className="text-xs text-muted-foreground mt-1">Percentage of time above 70% focus</p>
+              <div className="text-4xl font-bold text-white" data-testid="text-zone-percentage">{stats.zonePercentage}%</div>
+              <p className="text-xs text-muted-foreground mt-1">Time above 50% focus threshold</p>
             </CardContent>
           </Card>
 
@@ -123,7 +117,6 @@ export default function Summary() {
           </Card>
         </div>
 
-        {/* Chart */}
         <Card className="bg-white/5 border-white/10 backdrop-blur-sm">
           <CardHeader>
             <CardTitle>Focus Flow</CardTitle>
