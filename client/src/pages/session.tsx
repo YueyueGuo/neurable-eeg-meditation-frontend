@@ -9,33 +9,22 @@ import { Button } from "@/components/ui/button";
 
 export default function Session() {
   const [_, setLocation] = useLocation();
-  const [status, setStatus] = useState<'calibrating' | 'idle' | 'running' | 'paused' | 'completed'>('calibrating');
+  const [status, setStatus] = useState<'idle' | 'running' | 'paused' | 'completed'>('idle');
   const [duration, setDuration] = useState(0); // in seconds
   
-  // EEG Data Hook (only run simulation when running)
-  const { focusLevel, sessionData, message } = useEEGData(status === 'running');
+  // EEG Data Hook - it now handles calibration internally based on isRunning
+  const { focusLevel, sessionData, message, isCalibrating } = useEEGData(status === 'running');
 
-  // Calibration Logic
-  useEffect(() => {
-    let timeout: NodeJS.Timeout;
-    if (status === 'calibrating') {
-        timeout = setTimeout(() => {
-            setStatus('running');
-        }, 5000);
-    }
-    return () => clearTimeout(timeout);
-  }, [status]);
-
-  // Timer logic
+  // Timer logic - only count when running AND not calibrating
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (status === 'running') {
+    if (status === 'running' && !isCalibrating) {
       interval = setInterval(() => {
         setDuration(d => d + 1);
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [status]);
+  }, [status, isCalibrating]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -45,12 +34,14 @@ export default function Session() {
 
   const handleComplete = () => {
     setStatus('completed');
-    // In a real app, we'd pass data via context or state management
-    // For this mock, we'll just navigate and assume the Summary page can grab "last session" or we pass via router state if we could
-    // To keep it simple for this prototype, I'll just navigate with a query param or use local storage
     localStorage.setItem('lastSessionData', JSON.stringify(sessionData));
     localStorage.setItem('lastSessionDuration', duration.toString());
     setLocation('/summary');
+  };
+
+  // Start flow: Idle -> Running (Hook handles calibration)
+  const handleStart = () => {
+      setStatus('running');
   };
 
   return (
@@ -58,8 +49,8 @@ export default function Session() {
       {/* Top Bar */}
       <div className="absolute top-0 left-0 right-0 p-6 flex justify-between items-center z-20">
         <div className="text-sm font-medium text-muted-foreground font-mono uppercase tracking-widest flex items-center gap-2">
-          <div className={`w-2 h-2 rounded-full ${status === 'running' ? 'bg-green-500 animate-pulse' : 'bg-yellow-500'}`} />
-          {status === 'calibrating' ? 'Calibrating Sensors...' : 'Neurofeedback Active'}
+          <div className={`w-2 h-2 rounded-full ${status === 'running' && !isCalibrating ? 'bg-green-500 animate-pulse' : 'bg-yellow-500'}`} />
+          {isCalibrating && status === 'running' ? 'Calibrating Sensors...' : 'Neurofeedback Active'}
         </div>
         <Button variant="ghost" size="icon" onClick={() => setLocation("/")}>
             <X className="w-6 h-6 text-muted-foreground" />
@@ -69,58 +60,52 @@ export default function Session() {
       {/* Main Visualization */}
       <div className="relative z-10 flex flex-col items-center justify-center flex-1 w-full">
         <div className="mb-12 transition-all duration-1000">
-            <Orb focusLevel={status === 'calibrating' ? 50 : focusLevel} />
+            <Orb focusLevel={isCalibrating ? 50 : focusLevel} />
         </div>
 
         {/* Feedback Text */}
-        <div className="h-12 mb-8 text-center">
+        <div className="h-24 mb-4 text-center px-4 max-w-2xl flex items-center justify-center">
             <AnimatePresence mode="wait">
-                {status === 'calibrating' ? (
-                     <motion.p
-                        key="calibrating"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="text-2xl font-medium text-white/80 font-display"
-                    >
-                        Establishing baseline... relax.
-                    </motion.p>
-                ) : (
-                    <motion.p
-                        key={message}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -10 }}
-                        className="text-2xl font-medium text-white/80 font-display"
-                    >
-                        {message}
-                    </motion.p>
-                )}
+                <motion.p
+                    key={message}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    className="text-2xl md:text-3xl font-medium text-white/90 font-display leading-relaxed"
+                >
+                    {message}
+                </motion.p>
             </AnimatePresence>
         </div>
       
         {/* Timer */}
-        <div className="text-6xl font-mono font-light text-white/40 tracking-widest mb-12 tabular-nums">
+        <div className={`text-6xl font-mono font-light text-white/40 tracking-widest mb-12 tabular-nums transition-opacity duration-500 ${isCalibrating ? 'opacity-0' : 'opacity-100'}`}>
           {formatTime(duration)}
         </div>
 
         {/* Controls */}
-        {status !== 'calibrating' && (
-            <Controls 
-            status={status as any}
-            onStart={() => setStatus('running')}
-            onPause={() => setStatus('paused')}
-            onStop={() => {
-                setStatus('idle');
-                setDuration(0);
-            }}
-            onComplete={handleComplete}
-            />
+        {!isCalibrating && (
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+            >
+                <Controls 
+                    status={status}
+                    onStart={handleStart}
+                    onPause={() => setStatus('paused')}
+                    onStop={() => {
+                        setStatus('idle');
+                        setDuration(0);
+                    }}
+                    onComplete={handleComplete}
+                />
+            </motion.div>
         )}
       </div>
       
       {/* Focus Meter (Subtle Background Indicator) */}
-      <div className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-destructive via-primary to-teal-400 transition-all duration-1000 ease-linear" style={{ width: `${focusLevel}%`, opacity: 0.5 }} />
+      <div className="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-destructive via-primary to-teal-400 transition-all duration-1000 ease-linear" style={{ width: `${focusLevel}%`, opacity: isCalibrating ? 0 : 0.5 }} />
     </div>
   );
 }
