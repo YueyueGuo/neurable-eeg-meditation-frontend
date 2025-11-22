@@ -5,30 +5,27 @@ interface OrbProps {
 }
 
 export function Orb({ focusLevel }: OrbProps) {
-  // Interpolate values based on focus level for smooth transitions
-  // Focus: 0 -> 100
+  // Warm color palette: Low focus (warm red/orange) -> High focus (warm peach/coral)
+  // 0-100 scale
   
-  // Hue: 0 (Red/Orange) -> 100 (Blue/Cyan)
-  // We want roughly: 20 (Orange) -> 263 (Purple) -> 190 (Cyan)
-  // Let's map it simply:
-  // 0-50: 20 -> 263
-  // 50-100: 263 -> 190
+  let hue = 15; // Warm orange
+  let saturation = 85;
+  let lightness = 65;
   
-  let hue = 263;
   if (focusLevel < 50) {
-      hue = 20 + (focusLevel / 50) * (263 - 20);
+    // Low focus: deeper warm oranges/reds
+    hue = 10 + (focusLevel / 50) * 5; // 10 -> 15
+    saturation = 90 - (focusLevel / 50) * 10; // 90 -> 80
+    lightness = 55 + (focusLevel / 50) * 10; // 55 -> 65
   } else {
-      hue = 263 + ((focusLevel - 50) / 50) * (190 - 263); // 263 down to 190
+    // High focus: lighter peachy tones
+    hue = 15 + ((focusLevel - 50) / 50) * 15; // 15 -> 30
+    saturation = 80 + ((focusLevel - 50) / 50) * 5; // 80 -> 85
+    lightness = 65 + ((focusLevel - 50) / 50) * 10; // 65 -> 75
   }
 
-  // Scale: 0.8 -> 1.2
   const baseScale = 0.8 + (focusLevel / 100) * 0.4;
-  
-  const color = `hsl(${hue}, 80%, 60%)`;
-  
-  // Breathing speed: Fast (stressed) -> Slow (relaxed)
-  // 0 -> 2s
-  // 100 -> 6s
+  const color = `hsl(${hue}, ${saturation}%, ${lightness}%)`;
   const duration = 2 + (focusLevel / 100) * 4;
 
   return (
@@ -45,9 +42,8 @@ export function Orb({ focusLevel }: OrbProps) {
           duration: duration,
           repeat: Infinity,
           ease: "easeInOut",
-          // Using separate transitions for different properties can help smoothness
           scale: { duration: duration, repeat: Infinity, ease: "easeInOut" },
-          backgroundColor: { duration: 1 }, // Smooth color transition over 1s
+          backgroundColor: { duration: 1 },
           opacity: { duration: duration, repeat: Infinity, ease: "easeInOut" }
         }}
       />
@@ -68,7 +64,7 @@ export function Orb({ focusLevel }: OrbProps) {
         }}
       />
 
-      {/* Particle Ring (Mocking "Neural Activity") */}
+      {/* Particle Ring */}
       <motion.div
         className="absolute w-80 h-80 rounded-full border border-white/10"
         animate={{ rotate: 360 }}
