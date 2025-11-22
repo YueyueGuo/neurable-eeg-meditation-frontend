@@ -50,33 +50,33 @@
 }
 
 :root {
-  /* Warm dark theme - browns, peaches, warm oranges */
-  --background: 16 40% 8%;
-  --foreground: 30 20% 95%;
+  /* Neutral dark theme with warm accent colors */
+  --background: 240 5% 12%;
+  --foreground: 0 0% 95%;
   
-  --card: 16 40% 8%;
-  --card-foreground: 30 20% 95%;
+  --card: 240 5% 12%;
+  --card-foreground: 0 0% 95%;
   
-  --popover: 16 40% 8%;
-  --popover-foreground: 30 20% 95%;
+  --popover: 240 5% 12%;
+  --popover-foreground: 0 0% 95%;
   
   --primary: 15 85% 65%;
-  --primary-foreground: 16 40% 8%;
+  --primary-foreground: 240 5% 12%;
   
-  --secondary: 20 30% 20%;
-  --secondary-foreground: 30 20% 95%;
+  --secondary: 240 5% 18%;
+  --secondary-foreground: 0 0% 95%;
   
-  --muted: 20 30% 20%;
-  --muted-foreground: 30 15% 60%;
+  --muted: 240 5% 18%;
+  --muted-foreground: 0 0% 60%;
   
   --accent: 25 60% 50%;
-  --accent-foreground: 30 20% 95%;
+  --accent-foreground: 0 0% 95%;
   
   --destructive: 0 62% 30%;
-  --destructive-foreground: 30 20% 95%;
+  --destructive-foreground: 0 0% 95%;
   
-  --border: 20 30% 20%;
-  --input: 20 30% 20%;
+  --border: 240 5% 18%;
+  --input: 240 5% 18%;
   --ring: 15 85% 65%;
   
   --chart-1: 15 85% 65%;
@@ -95,7 +95,7 @@ body {
 }
 
 .glass {
-  background: rgba(40, 25, 18, 0.6);
+  background: rgba(28, 28, 31, 0.6);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 200, 150, 0.1);
 }
