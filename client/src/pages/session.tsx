@@ -59,7 +59,7 @@ export default function Session() {
       </div>
 
       {/* Main Visualization */}
-      <div className="relative z-10 flex flex-col items-center justify-center flex-1 w-full">
+      <div className="relative z-10 flex flex-col items-center justify-center flex-1 w-full pt-16">
         {/* Feedback Text */}
         <div className="h-24 mb-8 text-center px-4 max-w-2xl flex items-center justify-center">
             <AnimatePresence mode="wait">
