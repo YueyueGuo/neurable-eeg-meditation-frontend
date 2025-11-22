@@ -60,12 +60,8 @@ export default function Session() {
 
       {/* Main Visualization */}
       <div className="relative z-10 flex flex-col items-center justify-center flex-1 w-full">
-        <div className="mb-12 transition-all duration-1000">
-            <Orb focusLevel={isCalibrating ? 50 : focusLevel} />
-        </div>
-
         {/* Feedback Text */}
-        <div className="h-24 mb-4 text-center px-4 max-w-2xl flex items-center justify-center">
+        <div className="h-24 mb-8 text-center px-4 max-w-2xl flex items-center justify-center">
             <AnimatePresence mode="wait">
                 <motion.p
                     key={message}
@@ -77,6 +73,10 @@ export default function Session() {
                     {message}
                 </motion.p>
             </AnimatePresence>
+        </div>
+
+        <div className="mb-12 transition-all duration-1000">
+            <Orb focusLevel={isCalibrating ? 50 : focusLevel} />
         </div>
       
         {/* Timer */}
