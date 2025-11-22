@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 
 export default function Session() {
   const [_, setLocation] = useLocation();
-  const [status, setStatus] = useState<'idle' | 'running' | 'paused' | 'completed'>('idle');
+  // Default to 'running' immediately so the hook starts its 10s calibration logic
+  const [status, setStatus] = useState<'idle' | 'running' | 'paused' | 'completed'>('running');
   const [duration, setDuration] = useState(0); // in seconds
   
   // EEG Data Hook - it now handles calibration internally based on isRunning
