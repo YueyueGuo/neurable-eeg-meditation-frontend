@@ -1,33 +1,35 @@
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
 
 interface OrbProps {
   focusLevel: number;
 }
 
 export function Orb({ focusLevel }: OrbProps) {
-  // Map focus level to visual properties
-  // High focus (100) -> Blue/Teal, Large, Steady
-  // Low focus (0) -> Purple/Red, Smaller, Erratic
+  // Interpolate values based on focus level for smooth transitions
+  // Focus: 0 -> 100
+  
+  // Hue: 0 (Red/Orange) -> 100 (Blue/Cyan)
+  // We want roughly: 20 (Orange) -> 263 (Purple) -> 190 (Cyan)
+  // Let's map it simply:
+  // 0-50: 20 -> 263
+  // 50-100: 263 -> 190
+  
+  let hue = 263;
+  if (focusLevel < 50) {
+      hue = 20 + (focusLevel / 50) * (263 - 20);
+  } else {
+      hue = 263 + ((focusLevel - 50) / 50) * (190 - 263); // 263 down to 190
+  }
 
-  const [color, setColor] = useState("hsl(263, 70%, 50%)"); // Primary purple
-  const [scale, setScale] = useState(1);
-
-  useEffect(() => {
-    if (focusLevel > 70) {
-      // Focused: Calm Blue/Cyan
-      setColor("hsl(190, 90%, 50%)");
-      setScale(1.2);
-    } else if (focusLevel < 40) {
-      // Distracted: Warm/Orange
-      setColor("hsl(20, 80%, 60%)");
-      setScale(0.9);
-    } else {
-      // Neutral: Primary Purple
-      setColor("hsl(263, 70%, 50%)");
-      setScale(1);
-    }
-  }, [focusLevel]);
+  // Scale: 0.8 -> 1.2
+  const baseScale = 0.8 + (focusLevel / 100) * 0.4;
+  
+  const color = `hsl(${hue}, 80%, 60%)`;
+  
+  // Breathing speed: Fast (stressed) -> Slow (relaxed)
+  // 0 -> 2s
+  // 100 -> 6s
+  const duration = 2 + (focusLevel / 100) * 4;
 
   return (
     <div className="relative flex items-center justify-center w-96 h-96 orb-container">
@@ -35,14 +37,18 @@ export function Orb({ focusLevel }: OrbProps) {
       <motion.div
         className="absolute w-48 h-48 rounded-full blur-xl"
         animate={{
-          scale: [scale, scale * 1.1, scale],
+          scale: [baseScale, baseScale * 1.1, baseScale],
           backgroundColor: color,
-          opacity: [0.6, 0.8, 0.6],
+          opacity: [0.6, 0.9, 0.6],
         }}
         transition={{
-          duration: focusLevel > 70 ? 6 : 3, // Slower breathing when focused
+          duration: duration,
           repeat: Infinity,
           ease: "easeInOut",
+          // Using separate transitions for different properties can help smoothness
+          scale: { duration: duration, repeat: Infinity, ease: "easeInOut" },
+          backgroundColor: { duration: 1 }, // Smooth color transition over 1s
+          opacity: { duration: duration, repeat: Infinity, ease: "easeInOut" }
         }}
       />
       
@@ -50,14 +56,15 @@ export function Orb({ focusLevel }: OrbProps) {
       <motion.div
         className="absolute w-64 h-64 rounded-full blur-3xl opacity-30"
         animate={{
-          scale: [scale * 1.1, scale * 1.3, scale * 1.1],
+          scale: [baseScale * 1.1, baseScale * 1.3, baseScale * 1.1],
           backgroundColor: color,
         }}
         transition={{
-          duration: focusLevel > 70 ? 8 : 4,
+          duration: duration * 1.2,
           repeat: Infinity,
           ease: "easeInOut",
-          delay: 1,
+          delay: 0.5,
+          backgroundColor: { duration: 1 }
         }}
       />
 

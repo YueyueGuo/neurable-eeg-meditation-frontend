@@ -33,7 +33,7 @@ export function useEEGData(isRunning: boolean) {
        calibrationTimerRef.current = setTimeout(() => {
            setIsCalibrating(false);
            setMessage("Baseline established. Let's start meditating.");
-       }, 5000);
+       }, 10000);
     }
     
     return () => {
