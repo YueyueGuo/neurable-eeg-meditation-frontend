@@ -7,6 +7,7 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Session from "@/pages/session";
 import Summary from "@/pages/summary";
+import History from "@/pages/history";
 
 function Router() {
   return (
@@ -14,6 +15,7 @@ function Router() {
       <Route path="/" component={Home}/>
       <Route path="/session" component={Session}/>
       <Route path="/summary" component={Summary}/>
+      <Route path="/history" component={History}/>
       <Route component={NotFound} />
     </Switch>
   );
