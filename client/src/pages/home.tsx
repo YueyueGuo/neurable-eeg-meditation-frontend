@@ -17,7 +17,7 @@ export default function Home() {
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center text-center px-4 max-w-2xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-8 duration-1000">
-        <div className="mb-4">
+        <div className="mb-4 bg-[#1C1611] rounded-full p-4">
           <img 
             src="/flo-logo.png" 
             alt="Flo" 
